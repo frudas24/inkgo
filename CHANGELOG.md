@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.37 - manifest correction
+
+- Correct the published file manifest after the v0.1.36 release; no code behavior changed from v0.1.36.
+
 ## v0.1.36 - numpad slash and keypad text identity
 
 - CSI-u keypad keycodes now preserve their printable text: numpad slash, dot, asterisk, minus, plus and equals resolve to `/`, `.`, `*`, `-`, `+` and `=` instead of private-use rune glyphs.
