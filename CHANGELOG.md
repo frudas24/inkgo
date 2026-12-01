@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.36 - numpad slash and keypad text identity
+
+- CSI-u keypad keycodes now preserve their printable text: numpad slash, dot, asterisk, minus, plus and equals resolve to `/`, `.`, `*`, `-`, `+` and `=` instead of private-use rune glyphs.
+- Added parser regressions for extended-key keypad codepoints and preserved the existing printable Unicode behavior.
+
 ## v0.1.35 — exact clipboard text from PowerShell
 
 - Windows and WSL clipboard reads now write raw text with `Console.Write`, avoiding the CRLF PowerShell appends to pipeline output. Intentional trailing newlines are preserved.

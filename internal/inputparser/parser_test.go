@@ -1,6 +1,7 @@
 package inputparser
 
 import (
+	"fmt"
 	"reflect"
 	"testing"
 )
@@ -163,5 +164,26 @@ func TestCSIUUnicodePrintableKey(t *testing.T) {
 	out := NewInputParser().Feed([]byte("\x1b[233;2u"))
 	if len(out) != 1 || out[0].Key.Name != "é" || out[0].Key.Text != "é" || !out[0].Key.Shift {
 		t.Fatalf("unicode CSI-u = %#v", out)
+	}
+}
+
+func TestCSIUNumpadPrintableKeys(t *testing.T) {
+	cases := []struct {
+		cp   int
+		text string
+	}{
+		{57409, "."},
+		{57410, "/"},
+		{57411, "*"},
+		{57412, "-"},
+		{57413, "+"},
+		{57415, "="},
+	}
+	for _, tc := range cases {
+		seq := fmt.Sprintf("\x1b[%du", tc.cp)
+		out := NewInputParser().Feed([]byte(seq))
+		if len(out) != 1 || out[0].Key.Name != tc.text || out[0].Key.Text != tc.text {
+			t.Fatalf("%q => %#v", seq, out)
+		}
 	}
 }

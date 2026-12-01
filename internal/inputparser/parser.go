@@ -198,6 +198,19 @@ func decodeModifier(v int) modifierFlags {
 func mouseMods(v int) modifierFlags {
 	return modifierFlags{Shift: v&4 != 0, Alt: v&8 != 0, Ctrl: v&16 != 0}
 }
+func keyText(cp int, name string) string {
+	if name == "" || len([]rune(name)) != 1 {
+		return ""
+	}
+	if cp >= 57399 && cp <= 57415 {
+		return name
+	}
+	if cp >= 32 && cp <= 0x10ffff && utf8.ValidRune(rune(cp)) {
+		return string(rune(cp))
+	}
+	return ""
+}
+
 func keycodeName(cp int) string {
 	switch cp {
 	case 8:
@@ -270,17 +283,15 @@ func parseKeySequence(s string) Key {
 		}
 		f := decodeModifier(mod)
 		name := keycodeName(cp)
-		text := ""
-		if cp >= 32 && cp <= 0x10ffff && name != "" && len([]rune(name)) == 1 {
-			text = string(rune(cp))
-		}
+		text := keyText(cp, name)
 		return Key{Name: name, Text: text, Sequence: s, Ctrl: f.Ctrl, Alt: f.Alt, Meta: f.Alt, Shift: f.Shift, Super: f.Super}
 	}
 	if m := modifyOtherRE.FindStringSubmatch(s); m != nil {
 		mod, _ := strconv.Atoi(m[1])
 		cp, _ := strconv.Atoi(m[2])
 		f := decodeModifier(mod)
-		return Key{Name: keycodeName(cp), Sequence: s, Ctrl: f.Ctrl, Alt: f.Alt, Meta: f.Alt, Shift: f.Shift, Super: f.Super}
+		name := keycodeName(cp)
+		return Key{Name: name, Text: keyText(cp, name), Sequence: s, Ctrl: f.Ctrl, Alt: f.Alt, Meta: f.Alt, Shift: f.Shift, Super: f.Super}
 	}
 	if name, ok := legacyKeys[s]; ok {
 		shift := s == "\x1b[Z"
